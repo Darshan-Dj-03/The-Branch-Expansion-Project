@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 import { getConversation, saveMessage } from './messageStore.js';
+import { registerAnnouncements } from './features/announcements/registerAnnouncements.js';
 
 const app = express();
 const server = http.createServer(app);
@@ -53,6 +54,7 @@ function publishStatus(branchId) {
 }
 
 io.on('connection', (socket) => {
+  registerAnnouncements(io, socket);
   let branchId;
   socket.on(EVENTS.join, (payload) => {
     if (!payload || !branchIds.has(payload.branchId)) {

@@ -27,4 +27,6 @@ export const EVENTS = {
   announcementSend: 'announcement:send',
   announcement: 'announcement:new',
   error: 'message:error',
+  announcementSend: 'announcement:send',
+  announcement: 'announcement:new',
 };
