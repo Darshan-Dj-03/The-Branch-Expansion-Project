@@ -3,7 +3,7 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { BRANCHES, EVENTS } from '../../shared/branches.js';
+import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 import { getConversation, saveMessage } from './messageStore.js';
 import { registerAnnouncements } from './features/announcements/registerAnnouncements.js';
 
@@ -17,15 +17,18 @@ const connectedBranches = new Map();
 app.use(express.json({ limit: '16kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
-app.get('/api/branches', (_req, res) => {
+app.get(API.branches, (_req, res) => {
   res.json(BRANCHES.map((branch) => ({
-    ...branch,
+    id: branch.id,
+    name: branch.name,
+    location: branch.city,
     status: (connectedBranches.get(branch.id) || 0) > 0 ? 'online' : 'offline',
   })));
 });
-app.get('/api/messages', async (req, res, next) => {
+app.get(API.messages, async (req, res, next) => {
   const { branchId, with: withBranchId } = req.query;
-  if (!branchIds.has(branchId) || !branchIds.has(withBranchId) || branchId === withBranchId) {
+  if (typeof branchId !== 'string' || typeof withBranchId !== 'string'
+      || !branchIds.has(branchId) || !branchIds.has(withBranchId) || branchId === withBranchId) {
     return res.status(400).json({ error: 'Choose two different valid branches.' });
   }
   try {
@@ -38,7 +41,8 @@ app.use(express.static(resolve('dist')));
 
 app.use((error, _req, res, _next) => {
   console.error(error);
-  res.status(500).json({ error: 'The request could not be completed.' });
+  const status = error.status === 400 ? 400 : 500;
+  res.status(status).json({ error: status === 400 ? 'The request body is not valid JSON.' : 'The request could not be completed.' });
 });
 
 function publishStatus(branchId) {
@@ -57,6 +61,7 @@ io.on('connection', (socket) => {
       socket.emit(EVENTS.error, { error: 'Select a valid branch to connect.' });
       return;
     }
+    if (branchId === payload.branchId) return;
     if (branchId) {
       socket.leave(`branch:${branchId}`);
       connectedBranches.set(branchId, Math.max(0, (connectedBranches.get(branchId) || 1) - 1));

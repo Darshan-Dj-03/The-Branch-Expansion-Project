@@ -1,6 +1,6 @@
 # BranchSync
 
-BranchSync is a distributed office communication prototype. The `alpha` slice connects multiple branch clients with live direct messaging and locally persisted conversation history.
+BranchSync is a distributed office communication prototype. The shared `gamma` foundation provides a runnable React/Vite and Express/Socket.IO application shell, with branch and messaging contracts in `shared/`.
 
 ## Run locally
 
@@ -33,3 +33,4 @@ The branch selector is intentionally a demo identity switch, not authentication.
 
 - [Branch plan and ownership](docs/BRANCH_PLAN.md)
 - [Alpha branch completion plan](docs/ALPHA_PLAN.md)
+- [Gamma branch completion plan](docs/GAMMA_PLAN.md)
