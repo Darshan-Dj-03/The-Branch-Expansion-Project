@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { BRANCHES, EVENTS } from '../../../../shared/branches.js';
 
 export function registerAnnouncements(io, socket) {
-  socket.on(EVENTS.sendAnnouncement, (payload) => {
+  socket.on(EVENTS.announcementSend, (payload) => {
     const senderBranchId = socket.data.branchId;
     const body = typeof payload?.body === 'string' ? payload.body.trim() : '';
     if (!senderBranchId || !BRANCHES.some((branch) => branch.id === senderBranchId)) {

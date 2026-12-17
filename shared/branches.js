@@ -1,3 +1,8 @@
+export const API = {
+  branches: '/api/branches',
+  messages: '/api/messages',
+};
+
 export const BRANCHES = [
   { id: 'scranton', name: 'Scranton', city: 'Pennsylvania', code: 'PA', color: '#4263eb' },
   { id: 'new-york', name: 'New York', city: 'New York', code: 'NY', color: '#845ef7' },
@@ -12,6 +17,6 @@ export const EVENTS = {
   send: 'message:send',
   message: 'message:new',
   error: 'message:error',
-  sendAnnouncement: 'announcement:send',
+  announcementSend: 'announcement:send',
   announcement: 'announcement:new',
 };

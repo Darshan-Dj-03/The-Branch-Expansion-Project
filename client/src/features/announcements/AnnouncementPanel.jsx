@@ -12,7 +12,7 @@ export default function AnnouncementPanel({ socket, connected, items, error, onC
     const body = draft.trim();
     if (!body || !connected) return;
     onClearError();
-    socket.emit(EVENTS.sendAnnouncement, { body, clientMessageId: crypto.randomUUID() });
+    socket.emit(EVENTS.announcementSend, { body, clientMessageId: crypto.randomUUID() });
     setDraft('');
   };
 
