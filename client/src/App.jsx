@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { Activity, ArrowUpRight, Building2, Check, ChevronDown, CircleHelp, Command, Headphones, MessageSquareText, MoreHorizontal, Paperclip, Plus, Search, Send, Settings2, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { Activity, ArrowUpRight, Bell, Building2, Check, ChevronDown, CircleHelp, Command, Headphones, MessageSquareText, MoreHorizontal, Paperclip, Plus, Search, Send, Settings2, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { BRANCHES, EVENTS } from '../../shared/branches.js';
+import AnnouncementPanel from './features/announcements/AnnouncementPanel.jsx';
+import ConnectionStatus from './features/connectivity/ConnectionStatus.jsx';
 
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, { autoConnect: false });
 const timeLabel = (value) => new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -13,8 +15,10 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [connected, setConnected] = useState(false);
   const [statuses, setStatuses] = useState({});
+  const [announcements, setAnnouncements] = useState([]);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [view, setView] = useState('messages');
   const listRef = useRef(null);
   const branch = BRANCHES.find((item) => item.id === branchId) || BRANCHES[0];
   const recipient = BRANCHES.find((item) => item.id === recipientId) || BRANCHES[1];
@@ -49,17 +53,21 @@ export default function App() {
       if (isConversation) setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
     };
     const onStatus = ({ branchId: id, status }) => setStatuses((current) => ({ ...current, [id]: status }));
+    const onAnnouncement = (announcement) => setAnnouncements((current) => current.some((item) => item.id === announcement.id)
+      ? current : [announcement, ...current].slice(0, 100));
     const onError = (payload) => setError(payload?.error || 'Message could not be sent.');
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on(EVENTS.message, onMessage);
     socket.on(EVENTS.status, onStatus);
+    socket.on(EVENTS.announcement, onAnnouncement);
     socket.on(EVENTS.error, onError);
     if (socket.connected) onConnect(); else socket.connect();
     loadHistory();
     return () => {
       socket.off('connect', onConnect); socket.off('disconnect', onDisconnect);
       socket.off(EVENTS.message, onMessage); socket.off(EVENTS.status, onStatus); socket.off(EVENTS.error, onError);
+      socket.off(EVENTS.announcement, onAnnouncement);
     };
   }, [branchId, recipientId, loadHistory]);
 
@@ -79,9 +87,9 @@ export default function App() {
   return <div className="app-shell">
     <aside className="rail">
       <div className="brand-mark"><Command size={20} strokeWidth={2.4} /></div>
-      <button className="rail-icon active" aria-label="Messages"><MessageSquareText size={19} /></button>
-      <button className="rail-icon" aria-label="Branches"><Building2 size={19} /></button>
-      <button className="rail-icon" aria-label="Connectivity"><Activity size={19} /></button>
+      <button className={`rail-icon ${view === 'messages' ? 'active' : ''}`} aria-label="Messages" onClick={() => setView('messages')}><MessageSquareText size={19} /></button>
+      <button className={`rail-icon ${view === 'announcements' ? 'active' : ''}`} aria-label="Announcements" onClick={() => setView('announcements')}><Bell size={19} /></button>
+      <button className={`rail-icon ${view === 'connectivity' ? 'active' : ''}`} aria-label="Connectivity" onClick={() => setView('connectivity')}><Activity size={19} /></button>
       <div className="rail-bottom"><button className="rail-icon" aria-label="Help"><CircleHelp size={18} /></button><button className="rail-icon" aria-label="Settings"><Settings2 size={18} /></button><div className="user-avatar">{branch.code.slice(0, 1)}</div></div>
     </aside>
 
@@ -100,6 +108,7 @@ export default function App() {
     </aside>
 
     <main className="main-panel">
+      {view === 'announcements' ? <AnnouncementPanel socket={socket} connected={connected} items={announcements} error={error} onClearError={() => setError('')} /> : view === 'connectivity' ? <ConnectionStatus connected={connected} branch={branch} statuses={statuses} /> : <>
       <header className="topbar"><div className="breadcrumb"><span>Communications</span><span className="slash">/</span><strong>{recipient.name}</strong></div><div className="top-actions"><span className="network-state">{connected ? <Wifi size={15} /> : <WifiOff size={15} />}{connected ? 'Live connection' : 'Reconnecting'}</span><button className="icon-button" aria-label="Support"><Headphones size={17} /></button><button className="avatar-small">{branch.name.slice(0, 1)}</button></div></header>
       <section className="conversation-header"><div className="recipient-avatar" style={{ '--branch-color': recipient.color }}>{recipient.name.slice(0, 1)}</div><div className="recipient-title"><div><h1>{recipient.name}</h1><span className="online-label"><i className={statuses[recipient.id] === 'online' ? 'online-dot' : ''} />{statuses[recipient.id] === 'online' ? 'Online' : 'Branch contact'}</span></div><p>{recipient.city} office <span>·</span> Branch communication</p></div><div className="conversation-tools"><button className="tool-button"><Activity size={16} /> Branch details</button><button className="icon-button" aria-label="More options"><MoreHorizontal size={19} /></button></div></section>
       <div className="message-area" ref={listRef}>
@@ -120,6 +129,7 @@ export default function App() {
         {error && <div className="error-banner" role="alert">{error}<button onClick={loadHistory}>Retry</button></div>}
         <div className="composer-hint"><span>Press <kbd>Enter</kbd> to send</span><span><ArrowUpRight size={13} /> BranchSync network <span className="hint-dot">·</span> {connected ? 'Connected' : 'Waiting for service'}</span></div>
       </div>
+      </>}
     </main>
   </div>;
 }
