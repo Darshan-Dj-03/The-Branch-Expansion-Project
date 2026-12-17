@@ -19,12 +19,14 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/branches', (_req, res) => {
   res.json(BRANCHES.map((branch) => ({
     ...branch,
+    location: branch.city,
     status: (connectedBranches.get(branch.id) || 0) > 0 ? 'online' : 'offline',
   })));
 });
 app.get('/api/messages', async (req, res, next) => {
   const { branchId, with: withBranchId } = req.query;
-  if (!branchIds.has(branchId) || !branchIds.has(withBranchId) || branchId === withBranchId) {
+  if (typeof branchId !== 'string' || typeof withBranchId !== 'string'
+      || !branchIds.has(branchId) || !branchIds.has(withBranchId) || branchId === withBranchId) {
     return res.status(400).json({ error: 'Choose two different valid branches.' });
   }
   try {
@@ -37,7 +39,8 @@ app.use(express.static(resolve('dist')));
 
 app.use((error, _req, res, _next) => {
   console.error(error);
-  res.status(500).json({ error: 'The request could not be completed.' });
+  const status = error.status === 400 ? 400 : 500;
+  res.status(status).json({ error: status === 400 ? 'The request body is not valid JSON.' : 'The request could not be completed.' });
 });
 
 function publishStatus(branchId) {
@@ -55,6 +58,7 @@ io.on('connection', (socket) => {
       socket.emit(EVENTS.error, { error: 'Select a valid branch to connect.' });
       return;
     }
+    if (branchId === payload.branchId) return;
     if (branchId) {
       socket.leave(`branch:${branchId}`);
       connectedBranches.set(branchId, Math.max(0, (connectedBranches.get(branchId) || 1) - 1));
