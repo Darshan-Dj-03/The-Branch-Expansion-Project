@@ -4,7 +4,7 @@ BranchSync is a distributed office communication prototype. The shared `gamma` f
 
 ## Run locally
 
-Requires Node.js 20 or newer and npm.
+Requires Node.js 22.5 or newer and npm. The local database uses Node's built-in `node:sqlite` module (no database account or extra native package required).
 
 ```bash
 npm install
@@ -28,6 +28,32 @@ For a production-style static build, run `npm run build` then `npm start`; Expre
 ## Demo identity limitation
 
 The branch selector is intentionally a demo identity switch, not authentication. Anyone who can reach the app can select any seeded branch. Do not use this prototype for sensitive communications without adding authenticated users, branch membership checks, transport security, and an appropriate shared database.
+
+## Checkpoint 2: smart office
+
+- The monitoring page shows simulated temperature, occupancy, and energy-load readings for five branches. The simulator runs every 15 seconds and writes readings into `server/data/branchsync.sqlite` before publishing Socket.IO updates.
+- The resource page shows seeded meeting rooms, laptops, projectors, and ergonomic chairs per branch. Submit a request, then approve or reject a pending request to see inventory update live.
+- SQLite migrations are applied automatically at startup. The database file is ignored by Git. To use a different database location, set `BRANCHSYNC_DB_PATH`; set `SIMULATOR_ENABLED=false` to stop generated readings when an external ingestion source is connected.
+- The monitoring status bands and simulated measurements are for demonstration only. They are not safety thresholds or real sensor data. `POST /api/monitoring/readings` uses the same validation and persistence path for future hardware readings.
+- Existing Checkpoint 1 direct messaging, announcements, and service-connection status remain in the same app.
+
+### Checkpoint 2 API
+
+- `GET /api/monitoring/summary?branchId=scranton`
+- `GET /api/monitoring/readings?branchId=scranton&limit=36`
+- `POST /api/monitoring/readings` with `{ branchId, deviceId, metric, value, unit, source }`
+- `GET /api/resources?branchId=scranton`
+- `GET /api/resource-requests?branchId=scranton`
+- `POST /api/resource-requests` with `{ branchId, resourceId, quantity, reason }`
+- `PATCH /api/resource-requests/:requestId` with `{ status: "approved" | "rejected", decisionNote? }`
+
+Socket events `monitoring:update` and `resource:update` carry persisted changes to clients in the affected branch room.
+
+## Project plans
+
+- [Checkpoint 2 overview and integration plan](docs/CHECKPOINT_2_PLAN.md)
+- [Alpha monitoring implementation plan](docs/ALPHA_CHECKPOINT_2_PLAN.md)
+- [Checkpoint 2 demo checklist](docs/checkpoint-2-demo.md)
 
 ## Project planning
 

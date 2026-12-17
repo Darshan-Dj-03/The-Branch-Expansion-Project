@@ -7,7 +7,7 @@ const vitePackage = require.resolve('vite/package.json');
 const viteBin = resolve(dirname(vitePackage), 'bin', 'vite.js');
 const processes = [
   spawn(process.execPath, ['server/src/index.js'], { stdio: 'inherit', env: process.env }),
-  spawn(process.execPath, [viteBin, '--host', '0.0.0.0'], { stdio: 'inherit', env: process.env }),
+  spawn(process.execPath, [viteBin, '--configLoader', 'runner', '--host', '0.0.0.0'], { stdio: 'inherit', env: process.env }),
 ];
 
 function stop() {

@@ -6,6 +6,9 @@ import { resolve } from 'node:path';
 import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 import { getConversation, saveMessage } from './messageStore.js';
 import { registerAnnouncements } from './features/announcements/registerAnnouncements.js';
+import { registerMonitoring } from './features/monitoring/registerMonitoring.js';
+import { registerResources } from './features/resources/registerResources.js';
+import { db } from './db/database.js';
 
 const app = express();
 const server = http.createServer(app);
@@ -15,6 +18,8 @@ const branchIds = new Set(BRANCHES.map(({ id }) => id));
 const connectedBranches = new Map();
 
 app.use(express.json({ limit: '16kb' }));
+const stopMonitoring = registerMonitoring(app, io);
+registerResources(app, io);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.get(API.branches, (_req, res) => {
@@ -41,8 +46,9 @@ app.use(express.static(resolve('dist')));
 
 app.use((error, _req, res, _next) => {
   console.error(error);
-  const status = error.status === 400 ? 400 : 500;
-  res.status(status).json({ error: status === 400 ? 'The request body is not valid JSON.' : 'The request could not be completed.' });
+  const status = [400, 404, 409].includes(error.status) ? error.status : 500;
+  const message = status === 500 ? 'The request could not be completed.' : error.message;
+  res.status(status).json({ error: message || 'The request body is not valid JSON.' });
 });
 
 function publishStatus(branchId) {
@@ -111,3 +117,10 @@ io.on('connection', (socket) => {
 
 const port = Number(process.env.PORT || 3001);
 server.listen(port, '0.0.0.0', () => console.log(`BranchSync API and Socket.IO listening on ${port}`));
+function shutdown() {
+  stopMonitoring();
+  server.close(() => { db.close(); process.exit(0); });
+  setTimeout(() => process.exit(1), 5000).unref();
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

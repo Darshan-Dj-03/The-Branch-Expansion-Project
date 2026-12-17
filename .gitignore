@@ -4,4 +4,7 @@ dist/
 .env.*
 !.env.example
 server/data/messages.json
+server/data/*.sqlite
+server/data/*.sqlite-shm
+server/data/*.sqlite-wal
 *.log

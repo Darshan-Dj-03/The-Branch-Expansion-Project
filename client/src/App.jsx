@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { Activity, ArrowUpRight, Bell, Building2, Check, ChevronDown, CircleHelp, Command, Headphones, MessageSquareText, MoreHorizontal, Paperclip, Plus, Search, Send, Settings2, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { Activity, ArrowUpRight, Bell, Building2, Check, ChevronDown, CircleHelp, Command, Gauge, Headphones, MessageSquareText, MoreHorizontal, Paperclip, Plus, Search, Send, Settings2, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 import AnnouncementPanel from './features/announcements/AnnouncementPanel.jsx';
 import ConnectionStatus from './features/connectivity/ConnectionStatus.jsx';
+import MonitoringDashboard from './features/monitoring/MonitoringDashboard.jsx';
+import ResourcePanel from './features/resources/ResourcePanel.jsx';
 
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, { autoConnect: false });
 const timeLabel = (value) => new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -90,6 +92,8 @@ export default function App() {
       <div className="brand-mark"><Command size={20} strokeWidth={2.4} /></div>
       <button className={`rail-icon ${view === 'messages' ? 'active' : ''}`} aria-label="Messages" onClick={() => setView('messages')}><MessageSquareText size={19} /></button>
       <button className={`rail-icon ${view === 'announcements' ? 'active' : ''}`} aria-label="Announcements" onClick={() => setView('announcements')}><Bell size={19} /></button>
+      <button className={`rail-icon ${view === 'monitoring' ? 'active' : ''}`} aria-label="Office monitoring" title="Office monitoring" onClick={() => setView('monitoring')}><Gauge size={19} /></button>
+      <button className={`rail-icon ${view === 'resources' ? 'active' : ''}`} aria-label="Resource management" title="Resource management" onClick={() => setView('resources')}><Building2 size={19} /></button>
       <button className={`rail-icon ${view === 'connectivity' ? 'active' : ''}`} aria-label="Connectivity" onClick={() => setView('connectivity')}><Activity size={19} /></button>
       <div className="rail-bottom"><button className="rail-icon" aria-label="Help"><CircleHelp size={18} /></button><button className="rail-icon" aria-label="Settings"><Settings2 size={18} /></button><div className="user-avatar">{branch.code.slice(0, 1)}</div></div>
     </aside>
@@ -109,7 +113,7 @@ export default function App() {
     </aside>
 
     <main className="main-panel">
-      {view === 'announcements' ? <AnnouncementPanel socket={socket} connected={connected} items={announcements} error={error} onClearError={() => setError('')} /> : view === 'connectivity' ? <ConnectionStatus connected={connected} branch={branch} statuses={statuses} /> : <>
+      {view === 'announcements' ? <AnnouncementPanel socket={socket} connected={connected} items={announcements} error={error} onClearError={() => setError('')} /> : view === 'connectivity' ? <ConnectionStatus connected={connected} branch={branch} statuses={statuses} /> : view === 'monitoring' ? <MonitoringDashboard branchId={branchId} branches={BRANCHES} socket={socket} connected={connected} onBranchChange={setBranchId} /> : view === 'resources' ? <ResourcePanel branch={branch} socket={socket} /> : <>
       <header className="topbar"><div className="breadcrumb"><span>Communications</span><span className="slash">/</span><strong>{recipient.name}</strong></div><div className="top-actions"><span className="network-state">{connected ? <Wifi size={15} /> : <WifiOff size={15} />}{connected ? 'Live connection' : 'Reconnecting'}</span><button className="icon-button" aria-label="Support"><Headphones size={17} /></button><button className="avatar-small">{branch.name.slice(0, 1)}</button></div></header>
       <section className="conversation-header"><div className="recipient-avatar" style={{ '--branch-color': recipient.color }}>{recipient.name.slice(0, 1)}</div><div className="recipient-title"><div><h1>{recipient.name}</h1><span className="online-label"><i className={statuses[recipient.id] === 'online' ? 'online-dot' : ''} />{statuses[recipient.id] === 'online' ? 'Online' : 'Branch contact'}</span></div><p>{recipient.city} office <span>·</span> Branch communication</p></div><div className="conversation-tools"><button className="tool-button"><Activity size={16} /> Branch details</button><button className="icon-button" aria-label="More options"><MoreHorizontal size={19} /></button></div></section>
       <div className="message-area" ref={listRef}>
