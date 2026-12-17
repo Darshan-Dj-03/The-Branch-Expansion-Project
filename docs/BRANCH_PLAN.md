@@ -2,10 +2,12 @@
 
 ## Repository state and planning assumptions
 
-- This repository contains the runnable application and has local `alpha` and `gamma` branches. Gamma is based on the latest fetched `origin/main` integration commit.
-- `origin` is configured to the project GitHub repository. Remote refs for `main`, `alpha`, and `beta` are present; no remote `gamma` ref is present.
-- Verify remote state again before pushing or opening a pull request. `main` remains the reviewed integration branch.
-- The alpha implementation added the minimal client/server/shared scaffolding to the initially empty checkout; gamma now formalizes the shared contract and shell setup for feature integration.
+- The current checkout has a clean worktree on local `alpha`, whose `HEAD` matches the latest `origin/main` integration commit (`1ff81a6`, PR #4). Local `alpha` is ahead of `origin/alpha` because the integration commit has not been pushed to that feature branch.
+- Local `main` still points at the earlier Checkpoint 1 commit (`ece6381`) and is behind `origin/main`; fetch and fast-forward it before creating/updating task branches.
+- `origin` is configured to the project GitHub repository. At this inspection, remote refs for `main`, `alpha`, `beta`, `gamma`, and `delta` were visible. Verify remote state again before pushing or opening a pull request.
+- The alpha implementation added the initial client/server/shared scaffolding. Beta, gamma, and delta have since integrated the server persistence/routing, shared shell, announcements, and connectivity work into Checkpoint 1.
+- Checkpoint 2 scope and branch assignments are now planned in [CHECKPOINT_2_PLAN.md](CHECKPOINT_2_PLAN.md), with individual branch plans in this `docs/` directory.
+- The user directed that all Checkpoint 2 slices be implemented together on `alpha`; see [ALPHA_CHECKPOINT_2_COMPLETION.md](ALPHA_CHECKPOINT_2_COMPLETION.md) for actual files and verification.
 
 ### Plan completion records
 
@@ -158,4 +160,4 @@ Open a Pull Request from `<branch>` into `main`, request a teammate review, and 
 - Add IoT data through a sensor-ingestion adapter that can accept simulated or hardware-originated readings. MQTT is an optional transport, not a requirement for the initial application to run.
 - Keep storage portable by isolating SQLite/PostgreSQL access behind repository interfaces and migrations. Preserve message and branch identifiers if storage changes.
 - Add analytics only when data and a real decision use case justify them; expose aggregates through a separate service/API rather than embedding analytics logic in UI components.
-- Checkpoints 2–4 are not specified yet. Their requirements must be reviewed when revealed; this plan does not assign them invented features.
+- Checkpoint 2 requirements are in the supplied memo and the proposed implementation is tracked in [CHECKPOINT_2_PLAN.md](CHECKPOINT_2_PLAN.md). Checkpoint 3 and 4 remain unrevealed; do not assign them invented features.

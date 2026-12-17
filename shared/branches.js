@@ -8,6 +8,10 @@
 export const API = {
   branches: '/api/branches',
   messages: '/api/messages',
+  monitoringSummary: '/api/monitoring/summary',
+  monitoringReadings: '/api/monitoring/readings',
+  resources: '/api/resources',
+  resourceRequests: '/api/resource-requests',
 };
 
 /** @type {DemoBranch[]} */
@@ -27,6 +31,6 @@ export const EVENTS = {
   announcementSend: 'announcement:send',
   announcement: 'announcement:new',
   error: 'message:error',
-  announcementSend: 'announcement:send',
-  announcement: 'announcement:new',
+  monitoringUpdate: 'monitoring:update',
+  resourceUpdate: 'resource:update',
 };
