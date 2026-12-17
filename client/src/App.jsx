@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { Activity, ArrowUpRight, Building2, Check, ChevronDown, CircleHelp, Command, Headphones, MessageSquareText, MoreHorizontal, Paperclip, Plus, Search, Send, Settings2, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
-import { BRANCHES, EVENTS } from '../../shared/branches.js';
+import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, { autoConnect: false });
 const timeLabel = (value) => new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -28,7 +28,8 @@ export default function App() {
 
   const loadHistory = useCallback(async () => {
     try {
-      const response = await fetch(`/api/messages?branchId=${branchId}&with=${recipientId}`);
+      const params = new URLSearchParams({ branchId, with: recipientId });
+      const response = await fetch(`${API.messages}?${params}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to load conversation.');
       setMessages(data);

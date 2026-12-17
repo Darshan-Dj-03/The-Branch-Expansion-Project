@@ -3,7 +3,7 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { BRANCHES, EVENTS } from '../../shared/branches.js';
+import { API, BRANCHES, EVENTS } from '../../shared/branches.js';
 import { getConversation, saveMessage } from './messageStore.js';
 
 const app = express();
@@ -16,14 +16,15 @@ const connectedBranches = new Map();
 app.use(express.json({ limit: '16kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
-app.get('/api/branches', (_req, res) => {
+app.get(API.branches, (_req, res) => {
   res.json(BRANCHES.map((branch) => ({
-    ...branch,
+    id: branch.id,
+    name: branch.name,
     location: branch.city,
     status: (connectedBranches.get(branch.id) || 0) > 0 ? 'online' : 'offline',
   })));
 });
-app.get('/api/messages', async (req, res, next) => {
+app.get(API.messages, async (req, res, next) => {
   const { branchId, with: withBranchId } = req.query;
   if (typeof branchId !== 'string' || typeof withBranchId !== 'string'
       || !branchIds.has(branchId) || !branchIds.has(withBranchId) || branchId === withBranchId) {
