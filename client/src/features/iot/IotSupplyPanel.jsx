@@ -21,8 +21,9 @@ const timeLabel = (value) => value ? new Date(value).toLocaleTimeString([], { ho
 
 function makeEsp32Sketch(serverBase, deviceKey, containerHeightCm = 30) {
   const endpoint = `${serverBase}${API.iotIngest}`;
+  const isHttps = endpoint.startsWith('https://');
   return `#include <WiFi.h>
-#include <HTTPClient.h>
+${isHttps ? '#include <WiFiClientSecure.h>\n' : ''}#include <HTTPClient.h>
 #include <ESP32Servo.h>
 
 const char* WIFI_SSID = "YOUR_WIFI_SSID";
@@ -67,9 +68,8 @@ void setup() {
 
 void loop() {
   if (WiFi.status() == WL_CONNECTED) {
+${isHttps ? '    WiFiClientSecure client;\n    client.setInsecure();\n    HTTPClient http;\n    http.begin(client, INGEST_URL);' : '    HTTPClient http;\n    http.begin(INGEST_URL);'}
     float dist = readDistanceCm();
-    HTTPClient http;
-    http.begin(INGEST_URL);
     http.addHeader("Content-Type", "application/json");
     http.addHeader("x-device-key", DEVICE_KEY);
     String payload = "{\\"distanceCm\\":" + String(dist, 1) + ",\\"source\\":\\"esp32_ultrasonic\\"}";

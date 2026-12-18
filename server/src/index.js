@@ -14,7 +14,7 @@ import { registerIot } from './features/resources/registerIot.js';
 
 const app = express();
 const server = http.createServer(app);
-const origins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim());
+const origins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
 const io = new Server(server, { cors: { origin: origins, methods: ['GET', 'POST', 'PATCH'] } });
 const connectedBranches = new Map();
 const branchKey = (organizationId, branchId) => `${organizationId}:${branchId}`;
