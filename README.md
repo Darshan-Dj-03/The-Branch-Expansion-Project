@@ -1,5 +1,7 @@
 # BranchSync — The Branch Expansion Project
 
+**Live App:** <https://the-branch-expansion-project.vercel.app/>
+
 BranchSync is a full-stack, multi-branch office communication, resource coordination, and **IoT Paper Supply Chain** platform. Teams authenticate with Firebase, create or join an organization branch via 12-character invite codes, message across branches in real time, broadcast organization-wide or branch-targeted announcements, manage cross-branch stock requests, and connect ESP32 ultrasonic hardware units for live inventory tracking.
 
 ## Tech Stack
@@ -55,8 +57,8 @@ BranchSync is a full-stack, multi-branch office communication, resource coordina
 
 ## Deployment (Render + Vercel + Firebase)
 
+- **Frontend (SPA):** Deployed on **Vercel** at <https://the-branch-expansion-project.vercel.app/> using `vercel.json` (`npm run build` → `dist/`).
 - **Backend (API + Socket.IO):** Deploy on **Render** using `render.yaml` (`npm ci --include=dev && npm run build` → `npm start`, health check `/api/health`).
-- **Frontend (SPA):** Deploy on **Vercel** using `vercel.json` (`npm run build` → `dist/`).
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete step-by-step Render, Vercel, and Firebase setup instructions.
 
