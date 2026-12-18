@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // BranchSync accesses Firestore through the authenticated server Admin SDK.
+    // The Admin SDK bypasses client rules; browser clients have no direct access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

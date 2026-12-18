@@ -8,10 +8,12 @@
 export const API = {
   branches: '/api/branches',
   messages: '/api/messages',
-  monitoringSummary: '/api/monitoring/summary',
-  monitoringReadings: '/api/monitoring/readings',
   resources: '/api/resources',
   resourceRequests: '/api/resource-requests',
+  iotDevices: '/api/iot/devices',
+  iotIngest: '/api/iot/ingest',
+  iotTelemetry: '/api/iot/telemetry',
+  announcements: '/api/announcements',
 };
 
 /** @type {DemoBranch[]} */
@@ -33,4 +35,5 @@ export const EVENTS = {
   error: 'message:error',
   monitoringUpdate: 'monitoring:update',
   resourceUpdate: 'resource:update',
+  iotUpdate: 'iot:update',
 };
