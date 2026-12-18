@@ -1,60 +1,67 @@
-# BranchSync
+# BranchSync — The Branch Expansion Project
 
-BranchSync is an organization-based distributed office workspace. Users authenticate, create or join an organization, and are assigned to a branch. Direct conversations, organization-wide announcements, monitoring readings, inventory, and resource requests use the same organization-scoped backend.
+BranchSync is a full-stack, multi-branch office communication, resource coordination, and **IoT Paper Supply Chain** platform. Teams authenticate with Firebase, create or join an organization branch via 12-character invite codes, message across branches in real time, broadcast organization-wide or branch-targeted announcements, manage cross-branch stock requests, and connect ESP32 ultrasonic hardware units for live inventory tracking.
 
-## Stack
+## Tech Stack
 
-- React 19 and Vite frontend
-- Express 5 and Socket.IO API/realtime service
-- Firebase Authentication for email/password and Google sign-in
-- Cloud Firestore through the Firebase Admin SDK for persistent organization data
-- Simulated office telemetry; a validated endpoint also accepts hardware sensor readings
-- Vercel for the SPA and Render for the long-lived HTTP/Socket.IO service
+- **Frontend:** React 19, Vite 6, Socket.IO Client, Lucide Icons (deployed on **Vercel**)
+- **Backend:** Node.js (`>=22.5.0`), Express 5, Socket.IO (deployed on **Render**)
+- **Auth & Database:** Firebase Authentication (Email/Password + Google) & Cloud Firestore via Firebase Admin SDK
+- **IoT Hardware Integration:** ESP32 + HC-SR04 Ultrasonic Sensor + Servo Motor + Status LEDs (`POST /api/iot/ingest` via `x-device-key`)
 
-## Configure locally
+## Key Features
 
-1. Create a Firebase project and register a Web app.
-2. Enable Email/Password and Google providers in Firebase Authentication. Add `localhost` to Authorized domains.
-3. Create a Firestore database in Native mode. Apply `firestore.rules` and `firestore.indexes.json` from the Firebase console or Firebase CLI.
-4. Create a Firebase Admin service account. Keep the JSON private.
-5. Copy `.env.example` to `.env` and fill in the four Firebase Web app values plus `FIREBASE_SERVICE_ACCOUNT_JSON`. Use one-line JSON for the service account value. Do not commit `.env`.
-6. Run:
+- **Authentication & Onboarding:** Email/Password and Google sign-in with email verification; create an organization + first branch or join an existing branch using a 12-character invite code (`7-day` expiry, up to `20` uses).
+- **Organization & Branch Management:** View active members and their assigned branches, create new branches, rotate/copy branch invite codes, and let owners/admins switch active branches (`Enter branch`) for cross-branch testing.
+- **Branch-to-Branch Messaging:** Real-time 1-to-1 branch conversations over authenticated Socket.IO branch rooms with persisted Firestore history and live branch online/offline presence.
+- **Organization & Branch Announcements:** Broadcast updates to all branches or target a specific branch, with audience filter tabs (`All`, `All branches`, `My branch`) and unread indicators.
+- **Cross-Branch Stock & Resource Requests:** Track branch inventory (`Printer paper`, `Meeting rooms`, `Laptops`, `Projectors`, `Ergonomic chairs`). Branches submit requests that reserve stock transactionally; organization owners/admins see requests from **all branches** and approve or reject them live.
+- **IoT Paper Supply Chain (`POST /api/iot/ingest`):**
+  - Register ESP32 paper supply units per branch and generate a unique `x-device-key` + ready-to-flash Arduino sketch.
+  - Ultrasonic distance readings (`distanceCm`) or `reams` automatically update Printer Paper stock, LED states (`green`, `yellow`, `red`), and low-stock alerts across branches.
+  - Approving a Printer Paper request (or clicking **Trigger servo**) queues a `DISPENSE` command returned in the ESP32's HTTP response.
+- **Live Connectivity & In-App Project Guide:** Displays real-time Socket.IO connection health across branches plus a built-in **Guide** page explaining the architecture, live modules, and future IoT roadmap.
 
-```powershell
-npm install
-npm run dev
-```
+## Run Locally
 
-Open <http://localhost:5173>. Register with email or Google, verify email when prompted, create an organization and first branch, then share its invitation code. A teammate signs up, enters that code, and joins the invited branch. An owner/admin can add branches from Organization settings; each new branch gets its own invite code.
+### Prerequisites
+- Node.js `22.5.0` or newer
+- A Firebase project with:
+  - **Authentication** enabled (`Email/Password` and `Google`, with `localhost` in Authorized domains)
+  - **Cloud Firestore** created in Native mode
+  - A downloaded **Service Account** JSON key
 
-The API runs on port 3001. `npm run build` creates the frontend production assets. `npm start` starts the API and serves `dist/` if present. Firebase credentials are required for signed-in API and Socket.IO access; the app deliberately does not fall back to demo identities.
+### Setup & Start
 
-## Current capabilities
+1. Copy `.env.example` to `.env`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Fill in `.env` with your Firebase Web config (`VITE_FIREBASE_*`) and your one-line (or base64) `FIREBASE_SERVICE_ACCOUNT_JSON`. Never commit `.env`.
+3. Install dependencies and start both the backend (`3001`) and Vite frontend (`5173`):
+   ```powershell
+   npm install
+   npm run dev
+   ```
+4. Open <http://localhost:5173>.
 
-- Verified user sign-in/out and organization membership.
-- Owner-created organizations and branches; branch-specific, expiring invitation codes.
-- Direct branch-to-branch conversations with persisted history.
-- Organization-wide broadcasts with a persisted announcements feed available to members across branches and sessions.
-- Branch connectivity status from authenticated Socket.IO sessions.
-- Persisted simulated temperature, occupancy, and energy snapshots, with history and trend charts.
-- Branch inventory and resource requests with transactional reservation and admin approval/rejection.
-- Server-side organization scoping and role checks. Browser clients cannot access Firestore directly.
+### Useful Scripts
 
-Direct messages stay in the selected branch conversation. Broadcasts appear in the Announcements feed for every member of the same organization; they are a separate channel by design.
+- `npm run dev` — Starts Express API/Socket.IO (`3001`) and Vite dev server (`5173`) together
+- `npm run dev:server` — Starts backend only with `--watch`
+- `npm run dev:client` — Starts Vite dev server only
+- `npm run build` — Builds production frontend assets into `dist/`
+- `npm start` — Starts Express API/Socket.IO and serves `dist/` if present
 
-Telemetry defaults to simulated readings and is for demonstration, not safety monitoring. Set `SIMULATOR_ENABLED=false` when using external ingestion. Hardware clients must authenticate and send a validated reading to `POST /api/monitoring/readings`.
+## Deployment (Render + Vercel + Firebase)
 
-## Deployment
+- **Backend (API + Socket.IO):** Deploy on **Render** using `render.yaml` (`npm ci --include=dev && npm run build` → `npm start`, health check `/api/health`).
+- **Frontend (SPA):** Deploy on **Vercel** using `vercel.json` (`npm run build` → `dist/`).
 
-Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel + Render + Firebase setup. Deployment requires your Firebase project and provider accounts; this repository does not contain credentials.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete step-by-step Render, Vercel, and Firebase setup instructions.
 
-The broader product work is captured in [docs/ALPHA_END_TO_END_PLAN.md](docs/ALPHA_END_TO_END_PLAN.md). It records the requested product vision without inventing the unrevealed official Checkpoint 3 or 4 requirements.
+## Project Docs
 
-## Project plans
-
-- [Checkpoint 2 overview and integration plan](docs/CHECKPOINT_2_PLAN.md)
-- [Alpha monitoring implementation plan](docs/ALPHA_CHECKPOINT_2_PLAN.md)
-- [Checkpoint 2 demo checklist](docs/checkpoint-2-demo.md)
-- [Branch plan and ownership](docs/BRANCH_PLAN.md)
-- [Alpha branch completion plan](docs/ALPHA_PLAN.md)
-- [Gamma branch completion plan](docs/GAMMA_PLAN.md)
+- [Deployment & Firebase Setup](docs/DEPLOYMENT.md)
+- [End-to-End Architecture Plan](docs/ALPHA_END_TO_END_PLAN.md)
+- [Branch Plan & Ownership](docs/BRANCH_PLAN.md)
