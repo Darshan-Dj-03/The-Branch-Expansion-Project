@@ -1,0 +1,35 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "messages",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "createdAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "monitoring_readings",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "branchId", "order": "ASCENDING" }, { "fieldPath": "recordedAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "resource_requests",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "branchId", "order": "ASCENDING" }, { "fieldPath": "requestedAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "announcements",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "createdAt", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "branches",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "createdAt", "order": "ASCENDING" }]
+    }
+    ,{
+      "collectionGroup": "invitations",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "organizationId", "order": "ASCENDING" }, { "fieldPath": "branchId", "order": "ASCENDING" }]
+    }
+  ],
+  "fieldOverrides": []
+}

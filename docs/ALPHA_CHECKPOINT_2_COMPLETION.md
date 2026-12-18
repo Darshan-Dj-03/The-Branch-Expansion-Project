@@ -33,3 +33,7 @@
 - Resource decisions have no authentication or role permissions; this is a demo workflow, not a sensitive operations system.
 - SQLite is a local single-host database. Multi-instance deployment would require a shared database adapter.
 - Review the full diff, commit and push `alpha`, then open a PR into `main` using the team's review process.
+# Architecture update (alpha end-to-end extension)
+
+The initial Checkpoint 2 implementation documented below used local SQLite. The later `alpha` end-to-end implementation replaces monitoring and resource persistence with organization-scoped Firestore and adds verified Firebase Authentication, membership-scoped messaging, persistent announcements, branch onboarding, and Vercel/Render deployment configuration. See [ALPHA_END_TO_END_PLAN.md](ALPHA_END_TO_END_PLAN.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for the current architecture and setup. The old SQLite verification record describes the original checkpoint commit, not the current storage adapter.
+

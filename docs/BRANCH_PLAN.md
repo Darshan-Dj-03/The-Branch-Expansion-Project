@@ -161,3 +161,7 @@ Open a Pull Request from `<branch>` into `main`, request a teammate review, and 
 - Keep storage portable by isolating SQLite/PostgreSQL access behind repository interfaces and migrations. Preserve message and branch identifiers if storage changes.
 - Add analytics only when data and a real decision use case justify them; expose aggregates through a separate service/API rather than embedding analytics logic in UI components.
 - Checkpoint 2 requirements are in the supplied memo and the proposed implementation is tracked in [CHECKPOINT_2_PLAN.md](CHECKPOINT_2_PLAN.md). Checkpoint 3 and 4 remain unrevealed; do not assign them invented features.
+# Current architecture note
+
+This file records the original four-branch Checkpoint 1 planning snapshot. The alpha end-to-end implementation now uses Firebase Authentication + organization-scoped Firestore and a Vercel/Render deployment shape. See [ALPHA_END_TO_END_PLAN.md](ALPHA_END_TO_END_PLAN.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for the current architecture. Keep the original branch ownership notes as historical planning context; update the current plan document in a new Markdown file when a later checkpoint plan is completed.
+

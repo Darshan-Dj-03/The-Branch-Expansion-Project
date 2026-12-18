@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, ArrowDownRight, ArrowUpRight, Clock3, Gauge, RefreshCw, Thermometer, Users, Zap } from 'lucide-react';
-import { API, BRANCHES, EVENTS } from '../../../../shared/branches.js';
+import { EVENTS } from '../../../../shared/branches.js';
 import { fetchBranchSummary, fetchMonitoring } from './monitoringClient.js';
 import './MonitoringDashboard.css';
 
@@ -44,23 +44,24 @@ function TrendChart({ readings, metric, unit }) {
   </div>;
 }
 
-export default function MonitoringDashboard({ branchId, branches = BRANCHES, socket, connected = false, onBranchChange }) {
+export default function MonitoringDashboard({ branchId, branches = [], socket, connected = false, onBranchChange }) {
   const [data, setData] = useState({ summary: null, readings: [], branchSummaries: {} });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedMetric, setSelectedMetric] = useState('temperature');
   const [refreshing, setRefreshing] = useState(false);
   const requestSequence = useRef(0);
-  const selectedBranch = branches.find((item) => item.id === branchId) || BRANCHES[0];
+  const selectedBranch = branches.find((item) => item.id === branchId) || { id: branchId, name: 'Selected branch', color: '#4263eb' };
 
   const reload = useCallback(async ({ quiet = false } = {}) => {
     const sequence = ++requestSequence.current;
     if (!quiet) setLoading(true);
     setRefreshing(true);
     try {
+      const targets = branches.length ? branches : [{ id: branchId }];
       const [result, summaries] = await Promise.all([
         fetchMonitoring(branchId),
-        Promise.all(branches.map(async (item) => [item.id, await fetchBranchSummary(item.id)])),
+        Promise.all(targets.map(async (item) => [item.id, await fetchBranchSummary(item.id)])),
       ]);
       if (sequence !== requestSequence.current) return;
       setData({ ...result, branchSummaries: Object.fromEntries(summaries) }); setError('');
@@ -69,7 +70,7 @@ export default function MonitoringDashboard({ branchId, branches = BRANCHES, soc
     } finally {
       if (sequence === requestSequence.current) { setLoading(false); setRefreshing(false); }
     }
-  }, [branchId]);
+  }, [branchId, branches]);
 
   useEffect(() => { reload(); return () => { requestSequence.current += 1; }; }, [reload]);
   useEffect(() => {

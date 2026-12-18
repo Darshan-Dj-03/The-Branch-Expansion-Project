@@ -1,0 +1,477 @@
+.guide-view {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 32px clamp(20px, 4vw, 48px) 40px;
+  background: #f7f8fa;
+  color: #202532;
+}
+
+.guide-hero {
+  max-width: 1200px;
+  margin: 0 auto 26px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #16233f 0%, #243b6b 58%, #3452a0 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px #16233f1f;
+}
+
+.guide-hero-copy {
+  max-width: 680px;
+}
+
+.guide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #b7c8f7;
+}
+
+.guide-hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(22px, 2.5vw, 30px);
+  letter-spacing: -.03em;
+}
+
+.guide-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #d6e0f5;
+}
+
+.guide-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.guide-primary-btn,
+.guide-secondary-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.guide-primary-btn {
+  border: 0;
+  background: #ffffff;
+  color: #1e2d57;
+}
+
+.guide-primary-btn:hover {
+  background: #eef2ff;
+}
+
+.guide-secondary-btn {
+  border: 1px solid #ffffff38;
+  background: #ffffff14;
+  color: #ffffff;
+}
+
+.guide-secondary-btn:hover {
+  background: #ffffff24;
+}
+
+.guide-section {
+  max-width: 1200px;
+  margin: 0 auto 28px;
+}
+
+.guide-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.guide-section-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #202532;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-section-head span {
+  font-size: 11.5px;
+  color: #7d8796;
+  font-weight: 600;
+}
+
+.guide-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guide-flow-card {
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.guide-step {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #4263eb;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.guide-flow-card h3,
+.guide-module-card h3,
+.guide-future-card h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #202532;
+}
+
+.guide-flow-card p,
+.guide-module-card p,
+.guide-future-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #5b6577;
+}
+
+.guide-module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guide-module-card,
+.guide-future-card {
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-future-card {
+  background: #fcfcfd;
+  border-style: dashed;
+}
+
+.guide-future-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guide-iot-blueprint {
+  margin-bottom: 14px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dce3f5;
+  box-shadow: 0 6px 20px #1e2d570a;
+  display: grid;
+  gap: 16px;
+}
+
+.guide-iot-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.guide-iot-head h3 {
+  margin: 8px 0 6px;
+  font-size: 18px;
+  color: #1c2434;
+}
+
+.guide-iot-head p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #525d70;
+}
+
+.guide-iot-leds {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-iot-leds .led {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #e6e9f0;
+  background: #f8f9fb;
+  font-size: 11px;
+  font-weight: 650;
+  color: #3a4557;
+}
+
+.guide-iot-leds .led i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.guide-iot-leds .led.green i { background: #22c55e; box-shadow: 0 0 0 3px #e9f8f0; }
+.guide-iot-leds .led.yellow i { background: #eab308; box-shadow: 0 0 0 3px #fef9c3; }
+.guide-iot-leds .led.red i { background: #ef4444; box-shadow: 0 0 0 3px #fee2e2; }
+
+.guide-iot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.guide-iot-box {
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: #f8faff;
+  border: 1px solid #e3e9f7;
+}
+
+.guide-iot-box h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #202b44;
+}
+
+.guide-iot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.guide-iot-table th,
+.guide-iot-table td {
+  text-align: left;
+  padding: 7px 6px;
+  border-top: 1px solid #e3e9f7;
+  color: #4b5667;
+  vertical-align: top;
+}
+
+.guide-iot-table thead th {
+  border-top: 0;
+  padding-top: 0;
+  font-size: 11px;
+  color: #707c92;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.guide-iot-steps {
+  display: grid;
+  gap: 10px;
+}
+
+.guide-iot-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.guide-iot-step span {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  background: #4263eb;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 750;
+  display: grid;
+  place-items: center;
+}
+
+.guide-iot-step strong {
+  display: block;
+  font-size: 12.5px;
+  color: #202532;
+}
+
+.guide-iot-step p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5b6577;
+}
+
+.guide-iot-footer {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f7f8fb;
+  border: 1px solid #e7eaf0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.guide-iot-note {
+  margin: 0;
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+@media (max-width: 850px) {
+  .guide-iot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-module-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guide-module-icon,
+.guide-future-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #4263eb;
+  display: grid;
+  place-items: center;
+}
+
+.guide-future-icon {
+  background: #f3f4f8;
+  color: #64748b;
+}
+
+.guide-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.guide-status.live {
+  background: #e9f8f0;
+  color: #15915c;
+}
+
+.guide-status.planned {
+  background: #fff5e8;
+  color: #b76e14;
+}
+
+.guide-module-meta {
+  margin-top: auto;
+}
+
+.guide-module-meta code {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f4f6fa;
+  color: #4b5667;
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+
+.guide-module-link {
+  border: 0;
+  border-radius: 8px;
+  background: #f4f6ff;
+  color: #3b5bdb;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.guide-module-link:hover {
+  background: #e7ecff;
+}
+
+.guide-walkthrough {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e7eaf0;
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+
+.guide-walkthrough h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: #202532;
+}
+
+.guide-walkthrough ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+@media (max-width: 1000px) {
+  .guide-flow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-module-grid,
+  .guide-future-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .guide-view {
+    padding: 18px 14px 28px;
+  }
+  .guide-flow-grid,
+  .guide-module-grid,
+  .guide-future-grid {
+    grid-template-columns: 1fr;
+  }
+}
